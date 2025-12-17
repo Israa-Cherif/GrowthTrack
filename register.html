@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inscription Parent - GrowthTrack</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-dark bg-dark">
+      <div class="container">
+        <a class="navbar-brand" href="acceuil.html">🐣 GrowthTrack</a>
+      </div>
+    </nav>
+    <div class="container mt-5">
+      <h2 class="text-center mb-4">Inscription Parent et Bébé</h2>
+      <form id="registerForm" action="register.php" method="POST">
+        <h5>Informations Parent</h5>
+        <div class="mb-3">
+          <label for="nom_parent" class="form-label">Nom</label>
+          <input
+            type="text"
+            id="nom_parent"
+            name="nom_parent"
+            class="form-control"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="prenom_parent" class="form-label">Prénom</label>
+          <input
+            type="text"
+            id="prenom_parent"
+            name="prenom_parent"
+            class="form-control"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="email" class="form-label">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-control"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Mot de passe</label>
+          <input
+            type="password"
+            id="password"
+            name="mot_de_passe"
+            class="form-control"
+            required
+          />
+        </div>
+
+        <h5 class="mt-4">Informations Bébé</h5>
+        <div class="mb-3">
+          <label for="nom_bebe" class="form-label">Nom</label>
+          <input
+            type="text"
+            id="nom_bebe"
+            name="nom_bebe"
+            class="form-control"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="prenom_bebe" class="form-label">Prénom</label>
+          <input
+            type="text"
+            id="prenom_bebe"
+            name="prenom_bebe"
+            class="form-control"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="date_naissance" class="form-label"
+            >Date de naissance</label
+          >
+          <input
+            type="date"
+            id="date_naissance"
+            name="date_naissance"
+            class="form-control"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">S'inscrire</button>
+      </form>
+
+      <p class="mt-3 text-center">
+        Déjà inscrit ? <a href="login.html">Connexion</a>
+      </p>
+    </div>
+    <script>
+      localStorage.setItem("dateNaissanceBebe", date_naissance_input.value);
+    </script>
+  </body>
+</html>

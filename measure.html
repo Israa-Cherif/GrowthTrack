@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mesure de croissance - GrowthTrack</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      /* Simple style pour les points cliquables */
+      .point {
+        width: 15px;
+        height: 15px;
+        background-color: red;
+        border-radius: 50%; /*cercle*/
+        position: absolute; /*pour déplacer librement le pointeur dans photocontainer*/
+        transform: translate(-50%, -50%); /*centrer le cercle(50%g,50%d)*/
+        cursor: pointer;
+      }
+      #photoContainer {
+        position: relative;
+        display: inline-block;
+        max-width: 100%;
+      }
+      #instructions {
+        margin-bottom: 15px;
+        font-size: 1.1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-dark bg-dark">
+      <div class="container">
+        <a class="navbar-brand" href="acceuil.html">🐣 GrowthTrack</a>
+        <button class="btn btn-sm btn-outline-light" onclick="deconnexion()">
+          Déconnexion
+        </button>
+      </div>
+    </nav>
+
+    <div class="container mt-4">
+      <h2 class="text-center mb-4">Mesurer la taille de l'enfant</h2>
+      <p id="instructions">
+        1️⃣ Téléversez la photo de l'enfant sur une feuille A4.<br />
+        2️⃣ Cliquez sur la tête, les pieds et les 4 coins de la feuille dans
+        l'ordre.<br />
+        3️⃣ L'application calculera automatiquement la taille.
+      </p>
+
+      <input
+        type="file"
+        accept="image/*"
+        capture="camera"
+        id="photoInput"
+        class="form-control mb-3"
+      />
+      <!--capture="camera" : permet de prendre un photo par caméra sur téléphone sulement-->
+      <div id="photoContainer"></div>
+      <br />
+      <button id="calculerBtn" class="btn btn-primary mt-3" disabled>
+        Calculer la taille
+      </button>
+      <button class="btn btn-success mt-3" onclick="allerChart()">
+        Voir la courbe
+      </button>
+    </div>
+
+    <script>
+      const photoInput = document.getElementById("photoInput");
+      const photoContainer = document.getElementById("photoContainer"); //3
+      const calculerBtn = document.getElementById("calculerBtn");
+      let points = [];
+
+      // Afficher la photo uploadée
+      photoInput.addEventListener("change", (e) => {
+        photoContainer.innerHTML = ""; // supprimer ancienne photo
+        points = [];
+        calculerBtn.disabled = true;
+
+        const file = e.target.files[0]; //récupere le 1er fichier sélectionné par l'utilisateur qui est l'image d'un fichier
+
+        if (!file) return; //s'il n y a pas de fichier on s'arret
+
+        const img = document.createElement("img"); //1
+        img.src = URL.createObjectURL(file);
+        img.style.maxWidth = "100%";
+
+        img.id = "childPhoto"; //2
+        photoContainer.appendChild(img); //4
+
+        // Ajouter gestion clics
+        img.addEventListener("click", (ev) => {
+          if (points.length >= 6) return; // 6 points max snn on arret
+          const rect = img.getBoundingClientRect(); //taille et position de img(left,top,height,width...)
+          const x = ev.clientX - rect.left; //client x/y : coord de click
+          const y = ev.clientY - rect.top;
+
+          const point = document.createElement("div");
+          point.className = "point"; //css lfou9
+          point.style.left = `${x}px`;
+          point.style.top = `${y}px`;
+          photoContainer.appendChild(point); //le pt apparait
+
+          points.push({ x, y }); //on ajoute l elt à la liste
+          if (points.length === 6) {
+            calculerBtn.disabled = false;
+            alert("✅ Points sélectionnés. Vous pouvez calculer la taille.");
+          }
+        });
+      });
+
+      calculerBtn.addEventListener("click", () => {
+        if (points.length !== 6) return;
+
+        // calcul de taille
+        const tete = points[0];
+        const pied = points[1];
+        const hauteurPx = Math.abs(pied.y - tete.y);
+
+        // On suppose que feuille A4 = 29,7 cm de hauteur pour calibrer
+        const feuilleA4Px = Math.abs(points[3].y - points[2].y);
+        const tailleCm = (hauteurPx / feuilleA4Px) * 29.7;
+
+        alert(`📏 Taille estimée : ${tailleCm.toFixed(1)} cm`);
+
+        const bebeId = localStorage.getItem("current_bebe_id");
+        //tailleCm.toFixed(1):arrondit la taille à 1 chiffre après la virgule
+
+        //fetch("measure.php", {...}): por envoyer la requete vers le serveur(measure.php)
+        fetch("measure.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded", //html
+          },
+          //headers: spécifier des informations supplémentaires comme le type de contenu
+          //le contenue à envoyer vers le serveur
+          body:
+            "bebe_id=" +
+            encodeURIComponent(bebeId) +
+            "&taille=" +
+            encodeURIComponent(tailleCm.toFixed(1)),
+          //encodeURIComponent: pour les caractères spéciaux
+          //&: pour séparer les données
+        })
+          .then((response) => response.json()) //.then() → quand la réponse du serveur arrive
+          //.then((response) => response.json()):prend la réponse et la transforme en objet JavaScript
+          //JSON = version texte des objets JavaScript, pour échanger des données avec le serveur
+
+          .then((data) => {
+            //data: l'objet que le serveur a envoyé
+            if (data.success) {
+              alert("📏 Taille enregistrée avec succès !");
+            } else {
+              alert("❌ Erreur lors de l'enregistrement");
+              //console.error(data.message);
+            }
+          });
+      });
+      function allerChart() {
+        window.location.href = "chart.php";
+      }
+
+      function deconnexion() {
+        localStorage.removeItem("current_parent_email");
+        localStorage.removeItem("current_bebe_id");
+        localStorage.removeItem("current_bebe_nom");
+        window.location.href = "login.html";
+      }
+      //alert mensuelle:
+      const lastAlert = localStorage.getItem("lastMonthlyAlert"); //lastMonthlyAler=null
+      const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+      if (lastAlert !== today) {
+        alert(
+          "📏 N'oubliez pas de prendre la mesure de votre enfant ce mois-ci !"
+        );
+        localStorage.setItem("lastMonthlyAlert", today);
+      }
+      //détection des anomalies
+      // Fonction pour calculer l'âge en années
+      function calculerAge(dateNaissance) {
+        const today = new Date();
+        const naissance = new Date(dateNaissance);
+        let age = today.getFullYear() - naissance.getFullYear();
+        /*const m = today.getMonth() - naissance.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < naissance.getDate())) {
+          age--;
+        }*/
+        return age;
+      }
+
+      // Taille moyenne approximative selon l'âge
+      function tailleMoyenne(age) {
+        if (age <= 1) return 75; // naissance ~75 cm
+        if (age <= 2) return 87; // ~75 + 12
+        return 87 + (age - 2) * 6; // 6 cm/an pour 3-10 ans
+      }
+
+      // Après calcul de la taille
+      const dateNaissance = localStorage.getItem("dateNaissanceBebe");
+
+      const age = calculerAge(dateNaissance);
+      const moyenne = tailleMoyenne(age);
+
+      // Comparer taille mesurée à moyenne ±5 cm
+      if (tailleCm < moyenne - 5 || tailleCm > moyenne + 5) {
+        alert("⚠️ Veuillez consulter un médecin.");
+      }
+    </script>
+  </body>
+</html>
